@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d7e6c0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SPRINTER NIT v5.3</title>
+<style>
+*{box-sizing:border-box}
+html{min-height:100%;background:#d7e6c0;-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0 auto;background:#d7e6c0;color:#1d2b16;font-family:monospace;width:100%;max-width:780px;min-height:100vh;min-height:100dvh;padding:calc(6px + env(safe-area-inset-top,0px)) calc(6px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(6px + env(safe-area-inset-left,0px));font-size:13px;line-height:1.18;overflow-x:hidden}
+#app{width:100%}
+h1{font-size:18px;margin:3px 0}
+.card{background:#edf6d8;border:3px solid #1d2b16;box-shadow:2px 2px 0 #6b7d57;padding:5px;margin:4px 0}
+.row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.badge{border:2px solid #1d2b16;background:#c4d6a2;padding:2px 5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+button,input,select{font-family:monospace;font-size:16px;border:2px solid #1d2b16;background:#f7ffe8;color:#1d2b16;padding:6px;min-height:42px;border-radius:0;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+button:active{transform:translate(1px,1px)}
+button:disabled{opacity:.5}
+button b{display:block}
+button span{font-size:11px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.stat{display:flex;justify-content:space-between;border-bottom:2px dotted #6b7d57;padding:2px 0}
+.statBar{display:flex;align-items:center;gap:4px;border-bottom:2px dotted #6b7d57;padding:2px 0}
+.barWrap{height:9px;border:2px solid #1d2b16;background:#d7e6c0;flex:1;min-width:70px}
+.bar{height:100%;background:#1d2b16}
+.power{background:#8b2a2a}.tech{background:#2a4f8b}.end{background:#2c7a35}.exp{background:#8b7a2a}.men{background:#6b3f8b}.fatigue{background:#8b4a2a}
+.log{white-space:pre-wrap;background:#1d2b16;color:#d7e6c0;padding:5px;min-height:50px;max-height:110px;overflow:auto}
+.full{grid-column:1/3}
+.small{font-size:11px;color:#3e4f34}
+.title{font-weight:bold;border-left:8px solid #1d2b16;padding-left:5px;margin-top:5px}
+.event{background:#f8efbd}.injury{background:#f5c6bd}.result{background:#c8e6d0}
+.titleScreen{min-height:86vh;display:flex;align-items:center;justify-content:center;text-align:center}
+.logo{font-size:28px;font-weight:bold;letter-spacing:2px;border:4px solid #1d2b16;padding:12px;margin-bottom:12px;box-shadow:4px 4px 0 #6b7d57;background:#edf6d8}
+.menuBtn{display:block;width:100%;margin:8px 0;text-align:center}
+.raceScreen{position:fixed;inset:0;background:#d7e6c0;z-index:99;padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.raceHeader{border:3px solid #1d2b16;background:#edf6d8;padding:6px;margin-bottom:6px;text-align:center;font-weight:bold}
+.raceTrackFull{flex:1;border:4px solid #1d2b16;background:#b6c993;padding:6px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.lane{height:42px;position:relative;border-bottom:2px dotted #6b7d57;margin:4px 0}
+.goal{position:absolute;right:3px;top:0;border-left:3px solid #1d2b16;height:42px}
+.rankLabel{position:absolute;right:28px;top:12px;font-weight:bold}
+.runner{position:absolute;left:0;top:6px;white-space:nowrap;font-size:12px;display:flex;align-items:center;gap:2px}
+.me{color:#b01818;font-weight:bold}.bear{color:#3b1f0e;font-weight:bold}
+.sprite{width:30px;height:26px;display:inline-block;position:relative;image-rendering:pixelated}
+.sprite:before{content:"";position:absolute;left:15px;top:2px;width:7px;height:7px;background:#1d2b16;border-radius:1px;box-shadow:-5px 6px 0 1px #1d2b16,-9px 9px 0 #1d2b16,-2px 10px 0 1px #1d2b16,4px 11px 0 1px #1d2b16,-6px 15px 0 1px #1d2b16,-12px 18px 0 #1d2b16,7px 17px 0 1px #1d2b16,13px 20px 0 #1d2b16}
+.sprite:after{content:"";position:absolute;left:3px;top:12px;width:18px;height:3px;background:#1d2b16;transform:rotate(-20deg)}
+.sprite.me:before{background:#b01818;box-shadow:-5px 6px 0 1px #b01818,-9px 9px 0 #b01818,-2px 10px 0 1px #b01818,4px 11px 0 1px #b01818,-6px 15px 0 1px #b01818,-12px 18px 0 #b01818,7px 17px 0 1px #b01818,13px 20px 0 #b01818}
+.sprite.me:after{background:#b01818}
+.runA .sprite:before{transform:skewX(-14deg)}
+.runA .sprite:after{transform:rotate(-28deg)}
+.runB .sprite:before{transform:skewX(12deg) translateY(1px)}
+.runB .sprite:after{transform:rotate(16deg)}
+
+.retroTitle{min-height:88vh;background:#02040b;color:white;border:4px solid #fff;position:relative;overflow:hidden;padding:10px;text-align:center;box-shadow:0 0 0 4px #000 inset}
+.star{position:absolute;width:3px;height:3px;background:#66a7ff;box-shadow:0 0 4px #66a7ff;animation:twinkle 1.4s infinite alternate}
+.star.y{background:#f2e84a;width:9px;height:9px;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 56%,79% 91%,50% 70%,21% 91%,32% 56%,2% 35%,39% 35%);box-shadow:none}
+@keyframes twinkle{from{opacity:.25}to{opacity:1}}
+.nitLogo{position:relative;margin:28px auto 8px;font-weight:900;line-height:.88;letter-spacing:2px;text-transform:uppercase}
+.nitLogo .sprinter{font-size:46px;color:#ff3acb;text-shadow:5px 5px 0 #20d331,8px 8px 0 #071b08,-2px 0 #000,0 2px #000}
+.nitLogo .nit{font-size:72px;color:#ff3acb;text-shadow:7px 7px 0 #20d331,11px 11px 0 #071b08,-2px 0 #000,0 2px #000}
+.jBadge{display:inline-block;background:#f2e84a;color:#111;border:4px solid #111;border-radius:30px;padding:4px 18px;font-weight:bold;margin-top:2px;box-shadow:2px 2px 0 #fff inset}
+.pushStart{font-size:20px;margin:16px 0 10px;color:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.titleMenu{display:inline-block;background:#050505;border:4px solid #fff;box-shadow:4px 4px 0 #777;padding:9px 22px;text-align:left;min-width:210px;position:relative;z-index:2}
+.titleMenu button{display:block;width:100%;background:#050505;color:#fff;border:0;font-size:18px;text-align:left;padding:5px;font-family:monospace}
+.titleMenu button:before{content:"  "}
+.titleMenu button:hover:before,.titleMenu button:first-child:before{content:"▶ "}
+.city{position:absolute;bottom:0;left:0;right:0;height:135px;background:linear-gradient(to top,#1a55db 0 58%,transparent 58%);z-index:0}
+.building{position:absolute;bottom:20px;background:#215bea;border:3px solid #000}
+.window{position:absolute;width:10px;height:10px;background:#e6dc24;border:2px solid #111}
+.house{position:absolute;bottom:20px;width:62px;height:42px;background:#2253c4;border:3px solid #000}
+.house:before{content:"";position:absolute;left:8px;top:-25px;border-left:22px solid transparent;border-right:22px solid transparent;border-bottom:25px solid #2253c4}
+.heroPix,.docPix{position:absolute;bottom:28px;z-index:2}
+.heroPix{right:250px;width:70px;height:115px}
+.docPix{right:100px;width:105px;height:120px}
+.heroPix:before{content:"";position:absolute;left:24px;top:0;width:23px;height:23px;background:#f0b58a;border:3px solid #111;box-shadow:-10px -5px 0 #111,4px -7px 0 #111,12px -3px 0 #111,2px 28px 0 18px #d81717,4px 70px 0 8px #111,-18px 70px 0 8px #111}
+.heroPix:after{content:"★";position:absolute;left:27px;top:45px;color:white;font-size:17px}
+.docPix:before{content:"";position:absolute;left:36px;top:0;width:31px;height:27px;background:#f0b58a;border:3px solid #111;border-radius:40%;box-shadow:-8px -7px 0 #caa77a,8px -7px 0 #caa77a,0 -12px 0 #caa77a,2px 34px 0 30px #fff,6px 72px 0 17px #5a351f,-22px 72px 0 17px #5a351f}
+.docPix:after{content:"";position:absolute;right:6px;top:48px;width:11px;height:38px;background:#45e45e;border:3px solid #111;box-shadow:0 -9px 0 #fff}
+.speech{position:absolute;right:60px;top:250px;background:#050505;color:#fff;border:4px solid #fff;padding:10px;text-align:left;z-index:3;max-width:260px;font-size:14px}
+.speech b{color:#f2e84a}
+.speech:after{content:"";position:absolute;right:22px;bottom:-22px;border-left:15px solid transparent;border-right:0 solid transparent;border-top:22px solid #fff}
+.copyright{position:absolute;bottom:4px;left:0;right:0;color:#fff;font-size:16px;z-index:4}
+@media(max-width:650px){
+ .nitLogo .sprinter{font-size:34px}.nitLogo .nit{font-size:54px}
+ .heroPix{right:135px;transform:scale(.75);transform-origin:bottom right}
+ .docPix{right:20px;transform:scale(.75);transform-origin:bottom right}
+ .speech{display:none}
+ .city{height:110px}
+}
+
+
+/* v5.2 title remake */
+.retroTitle{
+ min-height:88vh;
+ background:linear-gradient(#06143c 0%,#09266b 55%,#123d8c 56%,#09152e 100%);
+ color:#fff;
+ border:5px solid #111;
+ position:relative;
+ overflow:hidden;
+ padding:8px;
+ text-align:center;
+ box-shadow:0 0 0 4px #fff inset;
+}
+.nitLogo{
+ margin:28px auto 4px;
+ line-height:.88;
+ letter-spacing:1px;
+ position:relative;
+ z-index:5;
+}
+.nitLogo .sprinter{
+ font-size:54px;
+ color:#ffd92e;
+ text-shadow:
+  4px 4px 0 #f04a20,
+  8px 8px 0 #111,
+  -2px -2px 0 #111,
+  2px -2px 0 #111,
+  -2px 2px 0 #111,
+  2px 2px 0 #111;
+}
+.nitLogo .nit{
+ font-size:76px;
+ color:#ff3bbd;
+ text-shadow:
+  5px 5px 0 #20d331,
+  9px 9px 0 #111,
+  -2px -2px 0 #111,
+  2px -2px 0 #111,
+  -2px 2px 0 #111,
+  2px 2px 0 #111;
+}
+.jBadge{
+ background:#fff;
+ color:#111;
+ border:4px solid #111;
+ border-radius:0;
+ padding:4px 18px;
+ box-shadow:4px 4px 0 #f04a20;
+ font-size:18px;
+}
+.pushStart{
+ color:#ffd92e;
+ font-size:18px;
+ text-shadow:2px 2px 0 #111;
+ margin:10px 0 8px;
+}
+.titleMenu{
+ position:absolute;
+ left:50%;
+ transform:translateX(-50%);
+ bottom:38px;
+ background:#080808;
+ border:4px solid #fff;
+ box-shadow:4px 4px 0 #111;
+ z-index:8;
+ min-width:230px;
+ padding:8px 18px;
+}
+.titleMenu button{
+ color:#fff;
+ background:#080808;
+ font-size:17px;
+}
+.city{
+ position:absolute;
+ left:0;right:0;bottom:0;
+ height:135px;
+ background:linear-gradient(to top,#071020 0 24px,#133f9b 24px 58%,transparent 58%);
+ z-index:1;
+}
+.building{background:#1c62d6;border:3px solid #111;bottom:22px}
+.house{background:#2053c8;border:3px solid #111;bottom:22px}
+.window{background:#ffe83b;border:2px solid #111}
+.heroPix{
+ left:46px;
+ right:auto;
+ bottom:32px;
+ width:72px;height:112px;
+ z-index:6;
+}
+.heroPix:before{
+ content:"";
+ position:absolute;
+ left:24px;top:0;
+ width:24px;height:24px;
+ background:#f0b58a;
+ border:3px solid #111;
+ box-shadow:
+ -10px -6px 0 #111,
+ 6px -7px 0 #111,
+ 14px -3px 0 #111,
+ 1px 30px 0 18px #d81717,
+ 22px 38px 0 5px #f0b58a,
+ -18px 42px 0 5px #f0b58a,
+ 4px 73px 0 8px #111,
+ -17px 75px 0 8px #111;
+}
+.heroPix:after{
+ content:"";
+ position:absolute;
+ left:23px;top:49px;
+ width:26px;height:10px;
+ background:#fff;
+ border:3px solid #111;
+}
+.docPix{
+ right:34px;
+ bottom:26px;
+ width:128px;height:128px;
+ z-index:6;
+}
+.docPix:before{
+ content:"";
+ position:absolute;
+ left:44px;top:0;
+ width:36px;height:31px;
+ background:#f0b58a;
+ border:3px solid #111;
+ border-radius:30%;
+ box-shadow:
+ -11px -7px 0 #d6c18d,
+ 10px -7px 0 #d6c18d,
+ 0 -13px 0 #d6c18d,
+ -4px 8px 0 2px #111,
+ 12px 8px 0 2px #111,
+ 2px 39px 0 36px #fff,
+ 4px 80px 0 26px #7c4a2b,
+ -30px 82px 0 20px #7c4a2b;
+}
+.docPix:after{
+ content:"";
+ position:absolute;
+ right:4px;top:50px;
+ width:15px;height:42px;
+ background:#38e85d;
+ border:3px solid #111;
+ box-shadow:
+ 0 -10px 0 #fff,
+ -8px 38px 0 #111;
+}
+.speech{
+ right:22px;
+ top:150px;
+ background:#fff;
+ color:#111;
+ border:4px solid #111;
+ box-shadow:4px 4px 0 #f04a20;
+ max-width:230px;
+ font-size:13px;
+ z-index:9;
+}
+.speech b{color:#d81717}
+.copyright{
+ color:#ffd92e;
+ text-shadow:2px 2px 0 #111;
+ bottom:8px;
+}
+.star{background:#fff}
+.star.y{background:#ffd92e}
+@media(max-width:650px){
+ .nitLogo .sprinter{font-size:40px}
+ .nitLogo .nit{font-size:58px}
+ .heroPix{left:12px;transform:scale(.75);transform-origin:bottom left}
+ .docPix{right:4px;transform:scale(.68);transform-origin:bottom right}
+ .titleMenu{bottom:28px;min-width:190px}
+ .speech{display:none}
+}
+
+
+/* v5.3 simple title: no characters */
+@media(max-width:430px){
+ body{font-size:12px;padding:calc(4px + env(safe-area-inset-top,0px)) calc(4px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(4px + env(safe-area-inset-left,0px))}
+ h1{font-size:16px;margin:2px 0}
+ .card{padding:4px;margin:3px 0;border-width:2px;box-shadow:1px 1px 0 #6b7d57}
+ .grid{gap:4px}
+ .stats{grid-template-columns:1fr}
+ .full{grid-column:1/3}
+ .log{max-height:96px;min-height:44px}
+ .barWrap{min-width:54px}
+ .titleMenu{bottom:32px;min-width:190px;padding:6px 14px}
+ .titleMenu button{font-size:16px;min-height:34px;padding:4px}
+ .nitLogo{margin-top:36px}
+ .nitLogo .sprinter{font-size:36px}
+ .nitLogo .nit{font-size:52px}
+ .jBadge{font-size:14px;margin-top:10px}
+ .pushStart{font-size:16px;margin-top:12px}
+ .city{height:92px}
+ .raceScreen{padding:calc(5px + env(safe-area-inset-top,0px)) calc(5px + env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) calc(5px + env(safe-area-inset-left,0px))}
+ .raceHeader{padding:4px;margin-bottom:4px}
+ .raceTrackFull{padding:4px}
+ .lane{height:34px;margin:2px 0}
+ .goal{height:34px}
+ .rankLabel{top:8px;right:20px;font-size:10px}
+ .runner{top:3px;font-size:10px;gap:1px;max-width:78vw;overflow:hidden;text-overflow:ellipsis}
+ .sprite{width:26px;height:24px;transform:scale(.85);transform-origin:left center}
+}
+@supports (height:100svh){
+ body{min-height:100svh}
+ .retroTitle{min-height:calc(100svh - 12px)}
+ .raceScreen{min-height:100svh}
+}
+.heroPix,.docPix,.speech{display:none!important}
+.retroTitle{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.nitLogo{margin-top:52px}
+.titleMenu{bottom:54px}
+.city{height:120px}
+.pushStart{margin-top:18px}
+.jBadge{margin-top:16px}
+
+
+
+/* v5.4 phone UI remake */
+:root{
+ --ink:#182512;
+ --paper:#eef8dc;
+ --paper2:#dcebc4;
+ --line:#182512;
+ --shadow:#6a7b55;
+ --danger:#b01818;
+}
+body.phone-mode{
+ max-width:430px;
+ padding:0;
+ margin:0 auto;
+ background:#cbdcb4;
+ overflow:hidden;
+ font-size:13px;
+ line-height:1.15;
+}
+body.phone-mode>h1{display:none}
+body.phone-mode #app{height:100vh;height:100dvh;overflow:hidden}
+.phoneGame{
+ height:100vh;height:100dvh;
+ padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px));
+ display:grid;
+ grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;
+ gap:7px;
+ background:
+  radial-gradient(circle at 18% 8%,rgba(255,255,255,.38),transparent 24%),
+  linear-gradient(180deg,#e6f2d0 0%,#cbdcb4 100%);
+ color:var(--ink);
+}
+.phoneTop{
+ border:3px solid var(--line);
+ background:var(--paper);
+ box-shadow:2px 2px 0 var(--shadow);
+ padding:7px;
+ border-radius:10px;
+}
+.phoneTopLine{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.phoneName{font-size:17px;font-weight:900;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phoneDate{font-size:12px;border:2px solid var(--line);background:#c6d9a6;padding:2px 6px;border-radius:999px;white-space:nowrap}
+.phoneInfo{font-size:11px;color:#3d4b32;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nextMeetMini{margin-top:4px;font-size:11px;background:#d7e6c0;border:2px dashed var(--line);padding:3px 5px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phoneDash{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.dashBox{border:3px solid var(--line);background:var(--paper);box-shadow:2px 2px 0 var(--shadow);border-radius:10px;padding:7px;text-align:center;min-width:0}
+.dashBox span{display:block;font-size:10px;color:#3d4b32}
+.dashBox b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phoneBars{border:3px solid var(--line);background:var(--paper);box-shadow:2px 2px 0 var(--shadow);border-radius:10px;padding:7px;overflow:hidden}
+.phoneBars .title{margin:0 0 3px 0;font-size:12px;border-left:7px solid var(--line)}
+.phoneBars .statBar{padding:1px 0;gap:4px;font-size:11px}
+.phoneBars .statBar span{width:42px;flex:0 0 42px}
+.phoneBars .statBar b{width:36px;text-align:right;font-size:11px}
+.phoneBars .barWrap{height:8px;min-width:40px}
+.phoneActions{border:3px solid var(--line);background:var(--paper);box-shadow:2px 2px 0 var(--shadow);border-radius:10px;padding:7px;overflow:hidden}
+.actionTitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-weight:900;font-size:12px}
+.actionTitle small{font-weight:400;color:#3d4b32}
+.phoneActions .grid{grid-template-columns:1fr 1fr;gap:6px}
+.phoneActions button{min-height:48px;border-radius:10px;background:#f8ffe9;font-size:14px;padding:6px}
+.phoneActions button b{font-size:15px}
+.phoneActions button span{font-size:10px;color:#3d4b32}
+.phoneActions .full{grid-column:1/3;min-height:56px;font-size:17px;background:#fff3b7}
+.eventPanel{border:3px solid var(--line);background:#fff0b9;box-shadow:2px 2px 0 var(--shadow);border-radius:10px;padding:7px;overflow:hidden}
+.eventPanel b{font-size:14px}.eventPanel .small{font-size:11px}.eventPanel .grid{margin-top:6px}
+.eventPanel button{border-radius:10px;background:#fffbe8;min-height:48px}
+.phoneLog{border:3px solid var(--line);background:#1d2b16;box-shadow:2px 2px 0 var(--shadow);border-radius:10px;overflow:hidden;min-height:0;display:flex;flex-direction:column}
+.logHead{background:#d7e6c0;color:#1d2b16;border-bottom:3px solid #1d2b16;padding:4px 7px;font-weight:900;display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.phoneLog .log{flex:1;min-height:0;max-height:none;overflow:auto;border:0;box-shadow:none;background:#1d2b16;color:#d7e6c0;padding:7px;font-size:12px;line-height:1.25}
+.phoneDock{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+.phoneDock button{border-radius:999px;min-height:44px;background:#edf6d8;font-size:12px;padding:5px;border-width:3px;box-shadow:2px 2px 0 var(--shadow)}
+.phoneDock button.danger{background:#ffe1d8;color:#7a1010}
+.toolRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.toolRow button{min-height:34px;font-size:11px;background:#e8f2d0}
+.phoneMsg{font-size:10px;color:#3d4b32;text-align:center;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phoneFinished .phoneLog{background:#c8e6d0}.phoneFinished .phoneLog .log{background:#c8e6d0;color:#182512}
+body.phone-mode .raceScreen{max-width:430px;margin:0 auto;left:50%;transform:translateX(-50%);right:auto;width:100%;background:#cbdcb4;padding:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px))}
+body.phone-mode .raceHeader{border-radius:10px;box-shadow:2px 2px 0 #6a7b55}
+body.phone-mode .raceTrackFull{border-radius:10px;box-shadow:2px 2px 0 #6a7b55;padding:4px}
+body.phone-mode .lane{height:38px;margin:3px 0}
+body.phone-mode .goal{height:38px}
+body.phone-mode .runner{font-size:10px;max-width:115px;overflow:hidden;text-overflow:ellipsis}
+body.phone-mode .sprite{transform:scale(.82);transform-origin:left center;margin-right:-4px}
+@media(min-width:431px){
+ body.phone-mode{border-left:4px solid #182512;border-right:4px solid #182512}
+}
+@media(max-height:720px){
+ .phoneGame{gap:5px;padding-top:calc(5px + env(safe-area-inset-top,0px));padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}
+ .phoneTop,.phoneBars,.phoneActions,.eventPanel{padding:5px}
+ .dashBox{padding:5px}.dashBox b{font-size:14px}
+ .phoneActions button{min-height:42px}.phoneActions .full{min-height:48px}
+ .phoneDock button{min-height:38px}
+ .phoneBars .statBar{padding:0;font-size:10px}.phoneBars .barWrap{height:7px}
+ .phoneLog .log{font-size:11px;padding:5px}
+}
+
+</style>
+</head>
+<body>
+<h1>SPRINTER NIT v5.3</h1>
+<div id="app"></div>
+<script>
+const SAVE="sprinter_nit_v53_mobile_safe";
+const oldKeys=["rtg_v36","rtg_v35","rtg_v34","rtg_v30","rtg_v10_save"];
+const regions=["北海道","東北","関東","東海","近畿","中国","四国","九州"];
+const traits=["努力家","負けず嫌い","鉄人","晩成型","スタート職人","ガラスの脚","大舞台型"];
+const schools=[["公立高校",0],["私立高校",1],["強豪校",2],["超名門高校",3]];
+const meets=[
+ {k:"district",n:"地区大会",g:[1,2,3],m:5,w:2,next:"prefecture"},
+ {k:"prefecture",n:"県大会",g:[1,2,3],m:6,w:3,next:"region"},
+ {k:"region",n:"地域大会",g:[1,2,3],m:8,w:1,next:"national"},
+ {k:"national",n:"全国大会",g:[1,2,3],m:9,w:2,next:"world"},
+ {k:"world",n:"世界ジュニア",g:[1,2,3],m:11,w:1,next:null}
+];
+const app=document.getElementById("app");
+function htmlEscape(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]||c})}
+function showFatal(msg,detail){
+ try{
+  if(app)app.innerHTML=`<div class="card injury"><b>起動エラー</b><div class="log">${htmlEscape(msg)}${detail?"\n"+htmlEscape(detail):""}</div><button onclick="clearSaveAndRestart()">セーブを消して再起動</button><button onclick="showStart()">タイトルへ戻る</button></div>`;
+ }catch(_){ }
+}
+window.addEventListener("error",function(e){showFatal(e.message||"不明なエラー",(e.filename||"")+":"+(e.lineno||""));});
+window.addEventListener("unhandledrejection",function(e){showFatal("処理エラー",e.reason&&e.reason.message?e.reason.message:String(e.reason||""));});
+function safeGet(k){try{return window.localStorage?localStorage.getItem(k):null}catch(e){return null}}
+function safeSet(k,v){try{if(!window.localStorage)return false;localStorage.setItem(k,v);return true}catch(e){return false}}
+function safeRemove(k){try{if(window.localStorage)localStorage.removeItem(k)}catch(e){}}
+function normalizeSave(d){
+ if(!d||!d.p||typeof d.p!=="object")return null;
+ let q=d.p;
+ if(typeof q.week!=="number"||typeof q.grade!=="number")return null;
+ ["power","tech","end","exp","men","ipower","itech","iend","iexp","imen","fatigue","base","growth"].forEach(function(k){if(typeof q[k]!=="number"||!isFinite(q[k]))q[k]=0});
+ if(!Array.isArray(q.wins))q.wins=[];
+ if(!Array.isArray(q.tickets))q.tickets=[];
+ if(!Array.isArray(q.winter))q.winter=[];
+ if(!q.name)q.name="主人公";
+ if(!q.region)q.region="近畿";
+ if(!q.talent)q.talent="F 凡人";
+ if(!q.trait)q.trait="努力家";
+ if(!q.school)q.school="公立高校";
+ if(typeof q.bonus!=="number")q.bonus=0;
+ q.finished=!!q.finished;
+ q.exhibitionReady=!!q.exhibitionReady;
+ return {p:q,log:d.log||"SPRINTER NITへようこそ。",latest:d.latest||"",event:d.event||null,t:d.t||""};
+}
+function clearSaveAndRestart(){[SAVE].concat(oldKeys).forEach(function(k){safeRemove(k)}); location.reload()}
+let p=null,log="SPRINTER NITへようこそ。",latest="",event=null,saveMsg="",bgmOn=false,bgmTimer=null,bgmStep=0,audioCtx=null;
+
+function initAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended")audioCtx.resume()}
+function tone(f=440,d=.08,type="square",v=.035){try{initAudio();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+d);o.stop(audioCtx.currentTime+d)}catch(e){}}
+function sfx(k){if(k==="click")tone(740,.04,"square",.02);if(k==="event"){tone(784,.07,"triangle",.035);setTimeout(()=>tone(988,.08,"triangle",.035),90)}if(k==="race"){tone(440,.07);setTimeout(()=>tone(660,.07),80);setTimeout(()=>tone(880,.09),160)}if(k==="win"){tone(660,.09);setTimeout(()=>tone(880,.09),90);setTimeout(()=>tone(1100,.14),180)}if(k==="lose"){tone(330,.1,"sawtooth",.04);setTimeout(()=>tone(220,.16,"sawtooth",.04),110)}if(k==="injury"){tone(180,.18,"sawtooth",.05);setTimeout(()=>tone(140,.18,"sawtooth",.05),120)}if(k==="bear"){tone(90,.28,"sawtooth",.06);setTimeout(()=>tone(70,.32,"sawtooth",.06),160)}if(k==="end"){tone(523,.12);setTimeout(()=>tone(659,.12),120);setTimeout(()=>tone(784,.2),240)}}
+document.addEventListener("click",e=>{if(e.target.closest("button"))sfx("click")},{capture:true});
+function bgmMelody(){if(!bgmOn)return;let n=[262,330,392,330,294,349,440,349,262,330,392,494,440,392,330,294];tone(n[bgmStep%n.length],.09,"square",.016);if(bgmStep%4===0)tone(n[(bgmStep+7)%n.length]/2,.12,"triangle",.01);bgmStep++;bgmTimer=setTimeout(bgmMelody,180)}
+function toggleBgm(){initAudio();bgmOn=!bgmOn;if(bgmOn){bgmStep=0;bgmMelody();saveMsg="BGM ON"}else{clearTimeout(bgmTimer);saveMsg="BGM OFF"}render()}
+
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a} function rf(a,b){return Math.round((a+Math.random()*(b-a))*100)/100} function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function save(){let ok=safeSet(SAVE,JSON.stringify({p,log,latest,event,t:new Date().toLocaleString()}));saveMsg=ok?"保存 "+new Date().toLocaleTimeString():"保存不可（ブラウザ制限）";return ok}
+function load(){try{let s=safeGet(SAVE);if(!s)return false;let d=normalizeSave(JSON.parse(s));if(!d){safeRemove(SAVE);return false}p=d.p;log=d.log;latest=d.latest;event=d.event;saveMsg=d.t?"前回 "+d.t:"読込済";return true}catch(e){safeRemove(SAVE);return false}}
+function reset(){clearSaveAndRestart()}
+function exportSave(){if(!p)return;prompt("コピーして保存",btoa(unescape(encodeURIComponent(JSON.stringify({p,log,latest,event})))))}
+function importSave(){let c=prompt("セーブコード");if(!c)return;try{let d=JSON.parse(decodeURIComponent(escape(atob(c))));p=d.p;log=d.log;latest=d.latest||"";event=d.event||null;save();render()}catch(e){alert("読込失敗")}}
+
+function rollTalent(){let r=Math.random()*100;if(r<.05)return["SS 怪物",rf(10.25,10.55),rand(82,94)];if(r<.5)return["S 天才",rf(10.55,10.95),rand(76,88)];if(r<3)return["A 全国級",rf(10.95,11.45),rand(68,82)];if(r<10)return["B 県トップ",rf(11.45,12.10),rand(58,74)];if(r<25)return["C 地区トップ",rf(12.10,12.90),rand(50,66)];if(r<45)return["D 有望株",rf(12.90,13.70),rand(42,58)];if(r<70)return["E 努力型",rf(13.70,14.80),rand(34,52)];return["F 凡人",rf(14.80,16.20),rand(25,45)]}
+function titleStars(){
+ let s="";
+ const fixed=[
+  [8,8,1],[18,18,0],[31,10,1],[44,21,0],[62,12,1],[77,20,0],[91,9,1],
+  [12,42,0],[25,55,1],[53,44,0],[70,50,1],[88,39,0]
+ ];
+ fixed.forEach((p,i)=>{s+=`<i class="star ${p[2]?'y':''}" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${i*.12}s"></i>`});
+ return s;
+}
+function titleBuildings(){
+ return `<div class="city">
+  <div class="building" style="left:3%;width:62px;height:96px"><span class="window" style="left:10px;top:14px"></span><span class="window" style="left:36px;top:14px"></span><span class="window" style="left:10px;top:47px"></span><span class="window" style="left:36px;top:47px"></span></div>
+  <div class="building" style="left:23%;width:55px;height:68px"><span class="window" style="left:11px;top:18px"></span><span class="window" style="left:34px;top:18px"></span></div>
+  <div class="house" style="left:38%"><span class="window" style="left:15px;top:18px"></span><span class="window" style="left:37px;top:18px"></span></div>
+  <div class="building" style="right:5%;width:60px;height:104px"><span class="window" style="left:10px;top:17px"></span><span class="window" style="left:35px;top:17px"></span><span class="window" style="left:10px;top:50px"></span><span class="window" style="left:35px;top:50px"></span></div>
+ </div>`;
+}
+function showStart(){
+ document.body.classList.add("phone-mode");
+ let has=false;try{has=!!localStorage.getItem(SAVE)}catch(e){has=false;saveMsg="セーブ不可モード"}
+ app.innerHTML=`<div class="retroTitle">${titleStars()}
+  <div class="jBadge">SPRINT TRAINING GAME</div>
+  <div class="nitLogo">
+   <div class="sprinter">SPRINTER</div>
+   <div class="nit">NIT</div>
+  </div>
+  <div class="pushStart">PUSH START</div>
+  <div class="titleMenu">
+   <button onclick="newGame()">はじめから</button>
+   <button onclick="cont()" ${has?"":"disabled"}>つづきから</button>
+   <button onclick="toggleBgm()">BGM ${bgmOn?"ON":"OFF"}</button>
+   <button onclick="importSave()">パスワード</button>
+  </div>
+  ${titleBuildings()}
+  <div class="copyright">© NIT GAMES</div>
+ </div>`;
+}
+function newGame(){let t=rollTalent(),tr=pick(traits),sc=pick(schools),st=t[2],s=8;let power=st+rand(-s,s),tech=st+rand(-s,s),end=st+rand(-s,s),exp=st+rand(-s,s),men=st+rand(-s,s);p={name:"主人公",region:"近畿",grade:1,week:1,talent:t[0],base:t[1],trait:tr,school:sc[0],bonus:sc[1],power,tech,end,exp,men,ipower:power,itech:tech,iend:end,iexp:exp,imen:men,growth:rand(1,100),fatigue:0,best:null,last:null,wins:[],tickets:[],injury:null,lastTrain:null,winter:[],finished:false,exhibitionReady:false};log=`入学。\n才能:${p.talent} / 特性:${p.trait}\n高校:${p.school} / 成長:${p.growth}`;latest="";event=null;sfx("event");save();render()}
+function cont(){if(load())render()}
+
+function woy(){return p.week-(p.grade-1)*52} function mon(){return Math.min(12,Math.floor((woy()-1)/4)+4)} function wom(){return((woy()-1)%4)+1} function date(){return`高${p.grade} ${mon()}月${wom()}週`}
+function meetName(m){return m.k==="region"?p.region+"大会":m.n} function hasTicket(k){return k==="district"||p.tickets.includes(k)}
+function curMeet(){return meets.find(m=>m.g.includes(p.grade)&&m.m===mon()&&m.w===wom()&&hasTicket(m.k))} function curMeetAny(){return meets.find(m=>m.g.includes(p.grade)&&m.m===mon()&&m.w===wom())}
+function nextMeet(){let l=meets.filter(m=>m.g.includes(p.grade)&&(m.m>mon()||(m.m===mon()&&m.w>=wom()))&&hasTicket(m.k));return l.length?l.slice(0,2).map(m=>`${meetName(m)}:${m.m}月${m.w}週`).join(" / "):"出場可能な大会なし"}
+function ticketText(){let mp={prefecture:"県大会",region:"地域大会",national:"全国大会",world:"世界ジュニア"};let a=p.tickets.map(x=>mp[x]).filter(Boolean);return a.length?a.join(" / "):"なし"}
+function speed(){return 25+p.power*.045+p.tech*.055+p.exp*.030+p.end*.015} function accel(){let v=2.6+p.exp*.018+p.power*.012+p.tech*.008+p.men*.003;if(p.trait==="スタート職人")v+=.12;return v}
+function bspeed(){return 25+p.ipower*.045+p.itech*.055+p.iexp*.030+p.iend*.015} function baccel(){let v=2.6+p.iexp*.018+p.ipower*.012+p.itech*.008+p.imen*.003;if(p.trait==="スタート職人")v+=.12;return v}
+function calcTime(extra=0){let gain=(speed()-bspeed())*.18+(accel()-baccel())*.40+(p.end-p.iend)*.012+(p.men-p.imen)*.0045;let avg=(p.power+p.tech+p.end+p.exp+p.men)/5,elite=0;if(avg>175)elite+=(avg-175)*.004;if(avg>230)elite+=(avg-230)*.006;let t=p.base-gain-elite-(p.grade-1)*.06+p.fatigue*.013-extra;if(p.injury&&p.injury.type==="シンスプリント")t+=.12;if(p.trait==="大舞台型")t-=.04;return Math.max(8.60,t)}
+function dt(x){return x.toFixed(2)} function add(k,v){p[k]=Math.round((p[k]+v)*10)/10} function fat(v){p.fatigue=Math.max(0,Math.min(100,p.fatigue+v))}
+function raw(){let g=1+p.bonus;if(p.trait==="努力家")g++;if(p.trait==="晩成型"&&p.grade>=2)g+=2;if(p.growth>=80)g+=2;else if(p.growth>=60)g++;return g+rand(0,2)}
+function gain(k){let c=p[k],rate=1;if(c>=240)rate=.16;else if(c>=220)rate=.22;else if(c>=200)rate=.30;else if(c>=170)rate=.42;else if(c>=140)rate=.55;else if(c>=110)rate=.70;if(p.injury&&p.injury.type==="シンスプリント")rate*=.5;return Math.round(Math.max(.2,raw()*rate)*10)/10}
+function statBar(label,val,cls){let w=Math.max(3,Math.min(100,(val/250)*100));return`<div class="statBar"><span>${label}</span><b>${Math.round(val*10)/10}</b><div class="barWrap"><div class="bar ${cls}" style="width:${w}%"></div></div></div>`}
+
+function injuryRate(){let f=p.fatigue,r=0;if(f>85)r=.20;else if(f>70)r=.08;else if(f>50)r=.03;else if(f>30)r=.01;if(p.exp>100)r*=1.5;if(p.trait==="鉄人")r*=.55;if(p.trait==="ガラスの脚")r*=1.25;return r}
+function checkInjury(txt){if(p.injury)return txt;if(Math.random()<injuryRate()){let x=Math.random(),inj;if(p.fatigue>=90&&x<.25)inj={type:"ハムストリング断裂",weeks:rand(8,12)};else if((p.lastTrain==="end"||p.fatigue>=55)&&x<.60)inj={type:"シンスプリント",weeks:4};else inj={type:"肉離れ",weeks:2};p.injury=inj;sfx("injury");txt+=`\n\nケガ発生:${inj.type} 残${inj.weeks}週`}return txt}
+function tickInjury(txt){if(p.injury){p.injury.weeks--;if(p.injury.weeks<=0){txt+=`\n\n${p.injury.type}が回復。`;p.injury=null}}return txt}
+function checkAwake(txt){if(Math.random()<.005){["power","tech","end","exp","men"].forEach(k=>add(k,10));txt+="\n\n覚醒！ 全能力+10"}return txt}
+function winter(txt){if(!p.winter)p.winter=[];if(mon()===12&&wom()>=1&&wom()<=3&&!p.winter.includes(p.grade+"-"+wom())&&!event&&!p.injury){event={title:"冬合宿 "+wom()+"週目",text:"冬の合宿で大きく鍛える。終了後、60%で熊と遭遇する…",a:["限界まで追い込む",()=>{["power","tech","end","exp","men"].forEach(k=>add(k,4));fat(20);maybeBear();return"全能力+4 / 疲労+20"}],b:["質重視で鍛える",()=>{add("tech",5);add("exp",4);add("end",3);fat(10);maybeBear();return"技術+5 / 瞬発力+4 / 持久力+3 / 疲労+10"}]};p.winter.push(p.grade+"-"+wom());txt+="\n\n冬合宿イベント発生"}return txt}
+function maybeBear(){if(Math.random()<.60){event=bearEvent();log="冬合宿後、山道で熊に遭遇した！"}}
+function randomEvent(txt){if(event||p.injury)return txt;if(wom()===1&&Math.random()<.20){event=makeEvent();txt+=`\n\nイベント発生:${event.title}`}return txt}
+function yasumatsuEvent(){return{title:"安松博士の実験",text:"安松博士「新しい走力強化実験を試してみるかね？」成功率50%。",a:["実験する",()=>{if(Math.random()<.5){["power","tech","end","exp","men"].forEach(k=>add(k,12));sfx("win");return"実験成功！ 全能力+12"}else{["power","tech","end","exp","men"].forEach(k=>add(k,-10));sfx("lose");return"実験失敗… 全能力-10"}}],b:["やめる",()=>{return"今回は見送った"}]}}
+function maybeYasu(){if(!event&&Math.random()<.03){event=yasumatsuEvent();log+="\n\n安松博士の実験イベント発生"}}
+function advance(txt){txt=checkAwake(txt);txt=checkInjury(txt);p.week++;txt=tickInjury(txt);if(p.week===53){p.grade=2;p.tickets=[];txt+="\n\n高2開始。出場権リセット。"}else if(p.week===105){p.grade=3;p.tickets=[];txt+="\n\n高3開始。全国を狙え。"}else if(p.week>156){finish("卒業。");return}txt=winter(txt);txt=randomEvent(txt);log=txt;if(p.lastTrain&&!event)maybeYasu();save();render()}
+
+function train(k){if(p.finished)return;if(event){log="イベント選択中。";render();return}if(p.injury&&(p.injury.type==="肉離れ"||p.injury.type==="ハムストリング断裂")){log=`${p.injury.type}中。練習不可。`;render();return}let names={power:["ウエイト","筋力"],tech:["フォーム","技術"],end:["120m走","持久力"],exp:["ジャンプ","瞬発力"],men:["メンタル","精神力"]};let g=gain(k),f=k==="power"?7:5;if(p.trait==="鉄人")f-=2;if(p.trait==="ガラスの脚"){g+=.5;f+=3}add(k,g);fat(f);p.lastTrain=k;latest="";sfx("event");advance(`${names[k][0]}\n${names[k][1]} +${g} / 疲労 +${f}`)}
+function rest(){if(p.finished)return;if(event){log="イベント選択中。";render();return}let r=14+(p.trait==="鉄人"?5:0);fat(-r);p.lastTrain=null;latest="";advance(`休養\n疲労 -${r}`)}
+function skip(){if(p.finished)return;if(event){log="イベント選択中。";render();return}p.lastTrain=null;latest="";advance("何もせず1週間経過。")}
+function makeEvent(){let ev=[
+{title:"シューズ購入",text:"新作スパイク発売",a:["買う",()=>{add("tech",2);add("men",2);return"技術+2 / 精神力+2"}],b:["買わない",()=>("変化なし")]},
+{title:"睡眠不足",text:"夜更かしした",a:["勉強",()=>{add("men",3);fat(5);return"精神力+3 / 疲労+5"}],b:["寝る",()=>{fat(-10);return"疲労-10"}]},
+{title:"C3POツバサ",text:"ピピッ、ピーピピピ。",a:["解析してもらう",()=>{add("tech",4);return"弱点を解析。技術+4"}],b:["話しかける",()=>{add("men",3);return"ピピピ。精神力+3"}]},
+{title:"ウサピッピ",text:"夜の公園で謎の影が跳ねている。",a:["追いかける",()=>{if(Math.random()<.35){add("exp",8);return"捕まえた！ 瞬発力+8"}fat(15);return"逃げられた… 疲労+15"}],b:["見送る",()=>{fat(-3);return"静かに見送った。疲労-3"}]},
+{title:"地下労働者たかし",text:"たかし「人手足りんのや」",a:["手伝う",()=>{add("power",5);add("end",5);fat(20);return"筋力+5 / 持久力+5 / 疲労+20"}],b:["帰る",()=>{return"帰宅した"}]},
+{title:"カオフーンリー",text:"リー「速さは心に宿る」",a:["修行する",()=>{add("men",8);fat(8);return"精神力+8 / 疲労+8"}],b:["断る",()=>{return"断った"}]},
+{title:"安松博士×C3POツバサ",text:"安松博士「完成したぞ！」 C3PO「ピピピピピ！」",a:["試す",()=>{if(Math.random()<.5){["power","tech","end","exp","men"].forEach(k=>add(k,20));return"奇跡の成功！ 全能力+20"}else{["power","tech","end","exp","men"].forEach(k=>add(k,-20));return"暴走した… 全能力-20"}}],b:["逃げる",()=>{fat(-5);return"危険を回避。疲労-5"}]}
+];return pick(ev)}
+function choose(side){sfx("event");let cur=event,c=cur[side];if(cur.title==="熊との一対一レース"&&side==="a"){event=null;c[1]();return}let r=c[1]();let next=(event!==cur)?event:null;log=`イベント:${cur.title}\n${cur.text}\n選択:${c[0]}\n${r}`;if(next){log+=`\n\n追加イベント発生：${next.title}`;event=next}else event=null;save();render()}
+
+function bearEvent(){return{title:"熊との一対一レース",text:"冬の山道で熊に遭遇！勝てば限界突破、負けるとゲームオーバー。",a:["一対一レースする",()=>{startBearRace();return"熊と100m勝負！"}],b:["勝負しない",()=>{fat(-8);return"息を殺してやり過ごした。疲労-8"}]}}
+function startBearRace(){sfx("bear");let my=calcTime(.02)+(Math.random()*.16-.08),bear=10.45+Math.random()*.30,res=[{name:p.name,time:my},{name:"山の熊",time:bear}].sort((a,b)=>a.time-b.time),win=res[0].name===p.name;let table=res.map((r,i)=>`${i+1}位 ${r.name} ${dt(r.time)}秒`).join("\n");let txt=`熊との一対一レース\n${table}\n\n`;animateRace(res,()=>{if(win){["power","tech","end","exp","men"].forEach(k=>add(k,8));fat(20);log=txt+"熊から逃げ切った！\n全能力+8 / 疲労+20";if(Math.random()<.01){p.bearFriend=true;log+="\n\n熊が仲間になった！ ケガ率と疲労が少し下がる"}}else{p.finished=true;latest="";log=txt+"熊に追いつかれた…\nゲームオーバー";sfx("lose")}save();render()})}
+
+function runnerName(n){if(n===p.name)return"主";if(n.includes("西園寺"))return"西";if(n.includes("黒川"))return"黒";if(n.includes("神崎"))return"神";if(n.includes("ジェイソン"))return"世";if(n.includes("安松"))return"博";if(n.includes("ウサ"))return"兎";if(n.includes("C3PO"))return"翼";if(n.includes("たかし"))return"労";if(n.includes("カオ"))return"李";if(n.includes("熊"))return"熊";return"●"}
+function runnerClass(n){return n===p.name?"me":(n.includes("熊")?"bear":"")}
+function runnerProf(n){let style=pick(["fastStart","lateCharge","steady","fade","surge"]);if(n===p.name)return{st:accel()*18,mid:speed()*2.4,end:p.end+p.men/2,style};if(n.includes("西園寺"))return{st:98,mid:76,end:66,style:"fastStart"};if(n.includes("黒川"))return{st:78,mid:83,end:86,style:"steady"};if(n.includes("神崎"))return{st:88,mid:97,end:94,style:"surge"};if(n.includes("ジェイソン"))return{st:96,mid:98,end:96,style:"surge"};if(n.includes("安松"))return{st:86,mid:102,end:92,style:"surge"};if(n.includes("ウサ"))return{st:110,mid:92,end:88,style:"fastStart"};if(n.includes("C3PO"))return{st:92,mid:100,end:96,style:"steady"};if(n.includes("たかし"))return{st:78,mid:88,end:115,style:"lateCharge"};if(n.includes("カオ"))return{st:96,mid:96,end:105,style:"surge"};if(n.includes("熊"))return{st:42,mid:58,end:145,style:"bearCharge"};return{st:rand(58,88),mid:rand(58,88),end:rand(58,88),style}}
+function ease(t,pr){let a=0,b=0,c=0;if(pr.style==="fastStart"){a=Math.pow(Math.min(t/.30,1),.62)*.36;if(t>.30)b=Math.pow(Math.min((t-.30)/.40,1),1.12)*.38;if(t>.70)c=Math.pow((t-.70)/.30,1.75)*.22}else if(pr.style==="lateCharge"){a=Math.pow(Math.min(t/.30,1),2.35)*.22;if(t>.30)b=Math.pow(Math.min((t-.30)/.40,1),1.18)*.34;if(t>.70)c=Math.pow((t-.70)/.30,.48)*.44}else if(pr.style==="fade"){a=Math.pow(Math.min(t/.30,1),.85)*.34;if(t>.30)b=Math.pow(Math.min((t-.30)/.40,1),.85)*.42;if(t>.70)c=Math.pow((t-.70)/.30,2.35)*.16}else if(pr.style==="surge"){a=Math.pow(Math.min(t/.30,1),1.65)*.27;if(t>.30)b=Math.pow(Math.min((t-.30)/.40,1),.45)*.48;if(t>.70)c=Math.pow((t-.70)/.30,.78)*.29}else if(pr.style==="bearCharge"){a=Math.pow(Math.min(t/.30,1),2.8)*.16;if(t>.30)b=Math.pow(Math.min((t-.30)/.20,1),2.2)*.14;if(t>.50)c=Math.pow((t-.50)/.50,.38)*.70}else{a=Math.pow(Math.min(t/.30,1),1.3)*.30;if(t>.30)b=Math.pow(Math.min((t-.30)/.40,1),.9)*.40;if(t>.70)c=Math.pow((t-.70)/.30,1.0)*.30}let ab=(pr.st-75)*.0014*Math.sin(Math.min(t/.32,1)*Math.PI)+(pr.mid-75)*.0014*Math.sin(Math.max(0,Math.min((t-.25)/.5,1))*Math.PI)+(pr.end-75)*.0022*Math.sin(Math.max(0,Math.min((t-.65)/.35,1))*Math.PI);return Math.max(0,Math.min(1,a+b+c+ab))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function animateRace(res,done){let box=document.createElement("div");box.className="raceScreen";box.innerHTML=`<div class="raceHeader"><div>100m RACE</div><div id="msg">位置について…</div></div><div class="raceTrackFull" id="track"></div>`;document.body.appendChild(box);let final=res.slice(0,8).sort((a,b)=>a.time-b.time).map((r,i)=>({...r,rank:i+1,prof:runnerProf(r.name)})),lanes=shuffle(final),track=box.querySelector("#track");lanes.forEach((r,i)=>{let lane=document.createElement("div");lane.className="lane";lane.innerHTML=`<div class="runner ${runnerClass(r.name)}" id="run${i}"><span class="sprite ${r.name===p.name?'me':''}"></span>${r.name===p.name?'★':''}[${runnerName(r.name)}] ${r.name}</div><div class="rankLabel" id="rk${i}"></div><div class="goal"></div>`;track.appendChild(lane)});let win=final[0].time,dur=Math.max(4600,Math.min(8200,win*470)),st=0;function step(now){let t=Math.min(1,(now-st)/dur);lanes.forEach((r,i)=>{let ratio=win/r.time,prog=ease(t,r.prof)*ratio*100;if(t>.86){let target=96-(r.rank-1)*2.6,blend=(t-.86)/.14;prog=prog*(1-blend)+target*blend}prog=Math.min(96-(r.rank-1)*2.6,Math.max(0,prog));let el=document.getElementById("run"+i);el.style.left=prog+"%";el.className="runner "+runnerClass(r.name)+" "+(Math.floor(t*28)%2===0?"runA":"runB")});document.getElementById("msg").textContent=t>.70?"ラスト30m！":t>.30?"中盤勝負！":"ドン！";if(t<1)requestAnimationFrame(step);else{lanes.forEach((r,i)=>{document.getElementById("run"+i).style.left=(96-(r.rank-1)*2.6)+"%";document.getElementById("rk"+i).textContent=r.rank+"位"});document.getElementById("msg").textContent="ゴール！";setTimeout(()=>{box.remove();done()},1500)}}let msg=document.getElementById("msg");setTimeout(()=>{msg.textContent="よーい…"},650);setTimeout(()=>{msg.textContent="ドン！";sfx("race");st=performance.now();requestAnimationFrame(step)},1300)}
+
+function rivals(stage){let names={district:["地区の俊足","西園寺 蓮"],prefecture:["県のエース","西園寺 蓮"],region:["黒川 大和","地域王者"],national:["神崎 隼人","西園寺 蓮","黒川 大和"],world:["ジェイソン・ブラウン","米国の天才","ジャマイカの怪物"]},base={district:11.70,prefecture:10.95,region:10.45,national:9.98,world:9.88}[stage];let l=[];names[stage].forEach((n,i)=>l.push({name:n,time:base+i*.08+Math.random()*.14}));for(let i=0;i<5;i++)l.push({name:"選手"+(i+1),time:base+.20+Math.random()*.9});return l}
+function speech(stage,rank){let r=stage==="district"||stage==="prefecture"?"西園寺":stage==="region"?"黒川":stage==="national"?"神崎":"世界王者";return rank===1?`${r}「やるな」`:`${r}「まだまだだ」`}
+function podiumBonus(rank,stage){if(rank>3)return"";let a=rank===1?4:rank===2?3:2;if(stage==="national")a+=2;if(stage==="world")a+=3;add("men",a);add("tech",a);if(rank===1)add("exp",a);return`\n入賞ボーナス：技術+${a} / 精神力+${a}${rank===1?` / 瞬発力+${a}`:""}`}
+function runMeet(){if(p.finished)return;if(event){log="イベント選択中。";render();return}if(p.injury&&p.injury.type==="ハムストリング断裂"){log="ケガで大会欠場。";render();return}let m=curMeet();if(!m){log="出場できる大会がない。";render();return}let jp={district:"地区大会",prefecture:"県大会",region:p.region+"大会",national:"全国大会",world:"世界ジュニア"}[m.k];let my=calcTime(.03)+(Math.random()*.18-.09),res=[{name:p.name,time:my}].concat(rivals(m.k)).sort((a,b)=>a.time-b.time),rank=res.findIndex(x=>x.name===p.name)+1;p.last=my;if(!p.best||my<p.best)p.best=my;if(rank===1&&!p.wins.includes(jp))p.wins.push(jp);let q="";if(rank<=3&&m.next){if(!p.tickets.includes(m.next))p.tickets.push(m.next);q=`\n${rank}位入賞！次大会へ。`}else if(m.next)q="\n敗退。次大会出場ならず。";if(p.trait==="負けず嫌い"&&rank>1){add("power",.3);add("exp",.3)}fat(10);let table=res.slice(0,8).map((r,i)=>`${i+1}位 ${r.name} ${dt(r.time)}秒`).join("\n");let bonus=podiumBonus(rank,m.k);let txt=`${jp}\n${table}\n\nあなたは${rank}位\n記録 ${dt(my)}秒${q}${bonus}\n疲労+10\n${speech(m.k,rank)}`;animateRace(res,()=>{latest=txt;if(rank===1)sfx("win");else if(rank>3)sfx("lose");p.week++;if(m.k==="world"){p.exhibitionReady=true;log=txt+"\n\nエキシビションレース解放。";save();render();return}if(p.grade===3&&m.next&&rank>3){log=txt;finish(`高3 ${jp}で敗退。`);return}if(p.week===53){p.grade=2;p.tickets=[];txt+="\n\n高2開始。出場権リセット。"}else if(p.week===105){p.grade=3;p.tickets=[];txt+="\n\n高3開始。全国を狙え。"}txt=checkAwake(txt);txt=checkInjury(txt);txt=tickInjury(txt);log=txt;save();render()})}
+function exhibitionRivals(){return[{name:"安松博士",time:9.92+Math.random()*.16},{name:"ウサピッピ",time:9.88+Math.random()*.14},{name:"C3POツバサ",time:9.91+Math.random()*.18},{name:"地下労働者たかし",time:9.98+Math.random()*.18},{name:"カオフーンリー",time:9.90+Math.random()*.16},{name:"謎のスプリンター",time:10.00+Math.random()*.22},{name:"世界選抜A",time:10.03+Math.random()*.20}]}
+function runExhibition(){if(p.finished)return;let my=calcTime(.04)+(Math.random()*.16-.08),res=[{name:p.name,time:my}].concat(exhibitionRivals()).sort((a,b)=>a.time-b.time),rank=res.findIndex(x=>x.name===p.name)+1;let table=res.slice(0,8).map((r,i)=>`${i+1}位 ${r.name} ${dt(r.time)}秒`).join("\n"),txt=`EXHIBITION FINAL\n${table}\n\nあなたは${rank}位\n記録 ${dt(my)}秒`;latest=txt;animateRace(res,()=>{log=txt+"\n\n全てのレースが終了した。";if(rank===1)p.wins.push("エキシビション");finish("エキシビション終了。")})}
+function score(){let s=0,b=p.best||99;if(b<10.5)s+=40;else if(b<11)s+=32;else if(b<11.5)s+=24;else if(b<12.5)s+=16;else s+=8;if(p.wins.includes("全国大会"))s+=25;else if(p.tickets.includes("world"))s+=22;else if(p.tickets.includes("national"))s+=16;else if(p.tickets.includes("region"))s+=10;else if(p.tickets.includes("prefecture"))s+=5;if(p.wins.includes("世界ジュニア"))s+=25;if(p.wins.includes("エキシビション"))s+=15;s+=Math.min(10,Math.floor((p.power+p.tech+p.end+p.exp+p.men)/80));return Math.min(100,s)}
+function rankName(s){return s>=95?"SS 世界伝説":s>=85?"S 世界級":s>=70?"A 全国トップ":s>=55?"B 地域強豪":s>=40?"C 県上位":"D 高校スプリンター"}
+function finish(reason){p.finished=true;sfx("end");let s=score();latest="";log=`${reason}\n\n採点結果\nスコア:${s}/100\n評価:${rankName(s)}\n公式ベスト:${p.best?dt(p.best)+"秒":"なし"}\n優勝:${p.wins.length?p.wins.join(" / "):"なし"}`;save();render()}
+function render(){
+ document.body.classList.add("phone-mode");
+ let m=curMeet(),blocked=curMeetAny()&&!m?curMeetAny():null;
+ let inj=p.injury?`<span class="phoneDate">ケガ:${p.injury.type} 残${p.injury.weeks}</span>`:"";
+ let actions=p.finished?`<button class="full" disabled><b>ゲーム終了</b><span>下のリセットで最初から</span></button>`:(p.exhibitionReady?`<button class="full" onclick="runExhibition()"><b>エキシビション出場</b><span>最上級メンバー</span></button>`:(m?`<button class="full" onclick="runMeet()"><b>大会出場</b><span>${meetName(m)} / 3位以内で次へ</span></button>`:`<button onclick="train('power')"><b>ウエイト</b><span>筋力↑ 疲労↑</span></button><button onclick="train('tech')"><b>フォーム</b><span>技術↑</span></button><button onclick="train('end')"><b>120m走</b><span>持久力↑</span></button><button onclick="train('exp')"><b>ジャンプ</b><span>瞬発力↑</span></button><button onclick="train('men')"><b>メンタル</b><span>精神力↑</span></button><button onclick="rest()"><b>休養</b><span>疲労↓</span></button>`));
+ let mainLog=p.finished?log:(latest?latest+"\n\n---\n"+log:log);
+ app.innerHTML=`<main class="phoneGame ${p.finished?'phoneFinished':''}">
+  <section class="phoneTop">
+   <div class="phoneTopLine"><div class="phoneName">${p.name}</div><div class="phoneDate">${date()}</div>${inj}</div>
+   <div class="phoneInfo">${p.talent} / ${p.trait} / ${p.school} / ${p.region}</div>
+   <div class="nextMeetMini">次大会：${nextMeet()}　｜　出場権：${ticketText()}</div>
+  </section>
+  <section class="phoneDash">
+   <div class="dashBox"><span>最高速度</span><b>${speed().toFixed(1)}</b></div>
+   <div class="dashBox"><span>ベスト</span><b>${p.best?dt(p.best)+'秒':'なし'}</b></div>
+   <div class="dashBox"><span>疲労</span><b>${Math.round(p.fatigue)}</b></div>
+  </section>
+  ${event?`<section class="eventPanel"><b>イベント：${event.title}</b><div class="small">${event.text}</div><div class="grid"><button onclick="choose('a')"><b>${event.a[0]}</b></button><button onclick="choose('b')"><b>${event.b[0]}</b></button></div></section>`:`<section class="phoneBars ${p.injury?'injury':''}">${blocked?`<div class="small">${meetName(blocked)}の週やけど出場権なし。</div>`:""}<div class="title">能力</div>${statBar("筋力",p.power,"power")}${statBar("技術",p.tech,"tech")}${statBar("持久力",p.end,"end")}${statBar("瞬発力",p.exp,"exp")}${statBar("精神力",p.men,"men")}${statBar("疲労",p.fatigue,"fatigue")}</section>`}
+  <section class="phoneActions"><div class="actionTitle"><span>${m?'大会週':p.exhibitionReady?'EX解放':'練習メニュー'}</span><small>${m?'練習不可':'タップで1週進行'}</small></div><div class="grid">${actions}</div><div class="toolRow"><button onclick="exportSave()">書出</button><button onclick="importSave()">読込</button></div></section>
+  <section class="phoneLog"><div class="logHead"><span>${p.finished?'採点':'ログ'}</span><span>${p.last?dt(p.last)+'秒':''}</span></div><div class="log">${mainLog}</div></section>
+  <nav class="phoneDock"><button onclick="if(save())alert('セーブしたで')">保存</button><button onclick="toggleBgm()">♪${bgmOn?'ON':'OFF'}</button><button onclick="skip()">送る</button><button class="danger" onclick="reset()">リセット</button></nav>
+  <div class="phoneMsg">${saveMsg||''}</div>
+ </main>`;
+}
+try{if(load())render();else showStart();}catch(e){showFatal("起動に失敗",e&&e.message?e.message:String(e));}
+</script>
+</body>
+</html>
